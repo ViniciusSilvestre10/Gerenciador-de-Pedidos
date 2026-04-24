@@ -16,6 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Scanner;
 
 
 @SpringBootApplication
@@ -41,6 +42,7 @@ public class GerenciadorPedidosApplication implements CommandLineRunner {
     @Transactional
     public void run(String... args) throws Exception {
 
+        Scanner leitura = new Scanner(System.in);
         Fornecedor f1 = new Fornecedor("Tech Imports");
         Fornecedor f2 = new Fornecedor("Moda Brasil");
         fornecedorRepository.save(f1);
@@ -127,24 +129,44 @@ public class GerenciadorPedidosApplication implements CommandLineRunner {
         Long count2 = produtoRepository.countByCategoriaNomeAndPrecoGreaterThan("Eletrónicos", 300);
 
         System.out.println("Quantidade de eletrónicos com preco maior que 300: " + count2);
-*/
-        List<Pedido> pedidos = pedidoRepository.findByDateAfter(LocalDate.of(2025,4,25));
-        List<Pedido> pedidos2 = pedidoRepository.findByDateBefore(LocalDate.of(2024,4,25));
+    */
 
-        System.out.println(pedidos.get(0).getDate());
-        System.out.println(pedidos2.get(0).getDate());
+        System.out.println("\n1. Produtos com preço maior que:");
+        double valorBusca = leitura.nextDouble();
+        produtoRepository.precoMaior(valorBusca).forEach(p -> System.out.println(p.getNome() + ": R$" + p.getPreco()));
 
-        List<Produto> produtos1 = produtoRepository.findTop3ByOrderByPrecoDesc();
-        List<Produto> produtos2 = produtoRepository.findTop5ByOrderByPrecoAsc();
+        System.out.println("\n2. Produtos Ordenados (Crescente):");
+        produtoRepository.produtoOrdenadosValor().forEach(p -> System.out.println(p.getPreco() + " - " + p.getNome()));
 
-        produtos1.forEach(p -> System.out.println("Nome " + p.getNome() + " preco: " + p.getPreco()));
+        System.out.println("\n4. Produtos que começam com a letra 'C':");
+        produtoRepository.produtoLetra("C").forEach(p -> System.out.println(p.getNome()));
 
-        produtos2.forEach(p -> System.out.println("Nome " + p.getNome() + " preco: " + p.getPreco()));
+        System.out.println("\n5. Média Geral de Preços:");
+        Double media = produtoRepository.precoMediaGeral();
+        System.out.println("R$ " + (media != null ? media : 0.0));
 
+        System.out.println("\n6. Preço Máximo na categoria Eletrônicos:");
+        Double max = produtoRepository.precoMaximoPorCategoria(catEletronicos);
+        System.out.println("R$ " + max);
 
+        System.out.println("\n7. Total de produtos em Vestuário:");
+        Long totalCat = produtoRepository.contarTotalNaCategoria(catVestuario);
+        System.out.println("Total: " + totalCat);
 
+        System.out.println("\n8. Categorias com mais de 10 produtos:");
+        // Nota: Como só temos 2 produtos por categoria no mock, essa lista virá vazia
+        produtoRepository.categoriasComMaisDeDezProdutos().forEach(c -> System.out.println(c.getNome()));
 
+        System.out.println("\n9. Filtro Dinâmico (Nome: 'Mouse' OU Categoria: Vestuário):");
+        produtoRepository.filtroProdutosPorNomeOuCat("Mouse", catVestuario)
+                .forEach(p -> System.out.println("Filtro: " + p.getNome()));
 
+        System.out.println("\n10. TOP 5 Produtos mais caros (Native Query):");
+        produtoRepository.cincoProdutosCaros().forEach(p -> System.out.println(p.getNome() + " - R$" + p.getPreco()));
+
+        System.out.println("\n11. Pedidos no intervalo (2024 a 2026):");
+        pedidoRepository.pedidosNoIntervalo(LocalDate.of(2024,1,1), LocalDate.of(2026,12,31))
+                .forEach(p -> System.out.println("Pedido ID: " + p.getId() + " Data: " + p.getDate()));
 
 
 
